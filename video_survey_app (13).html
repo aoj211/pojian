@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>视频推荐应用</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Microsoft YaHei", Arial, sans-serif;
+      background: linear-gradient(to right, #a8edea, #fed6e3);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .container {
+      width: 100%;
+      max-width: 800px;
+      text-align: center;
+    }
+    .scene-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 20px;
+      justify-items: center;
+      padding: 10px;
+    }
+    .scene-card {
+      background: white;
+      border-radius: 15px;
+      padding: 20px;
+      cursor: pointer;
+      transition: transform 0.3s, box-shadow 0.3s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 180px;
+      text-align: center;
+    }
+    .scene-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+    }
+    .scene-icon {
+      font-size: 50px;
+      margin-bottom: 15px;
+    }
+    button {
+      padding: 10px 20px;
+      margin: 10px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: 0.2s;
+    }
+    button:hover {
+      transform: scale(1.05);
+    }
+    select {
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      margin-bottom: 10px;
+      width: 80%;
+    }
+    .detail-row {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      margin-top: 20px;
+      justify-items: center;
+    }
+    .video-card {
+      background: white;
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      transition: transform 0.2s;
+      width: 180px;
+      height: 200px;
+      display: flex;
+      flex-direction: column;
+    }
+    .video-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+    }
+    .video-thumb {
+      width: 100%;
+      height: 120px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      color: white;
+    }
+    .video-info {
+      padding: 10px;
+      height: 80px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .video-info h3 {
+      margin: 0 0 5px 0;
+      font-size: 1rem;
+      color: #222;
+      font-weight: bold;
+    }
+    .video-info p {
+      margin: 2px 0;
+      font-size: 0.8rem;
+      color: #666;
+    }
+    .hidden { display: none; }
+    
+    .logo-container {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      z-index: 10;
+    }
+    
+    .logo {
+      width: 100px;
+      height: 80px;
+      position: relative;
+      margin-bottom: 8px;
+    }
+    
+    .cocoon {
+      position: absolute;
+      left: 10px;
+      top: 20px;
+      font-size: 24px;
+      opacity: 0.6;
+      animation: cocoonPulse 4s ease-in-out infinite;
+    }
+    
+    .butterfly {
+      position: absolute;
+      right: 0;
+      top: 0;
+      font-size: 50px;
+      animation: butterflyFly 3s ease-in-out infinite;
+      filter: drop-shadow(0 2px 8px rgba(255, 107, 107, 0.4));
+    }
+    
+    .slogan {
+      font-size: 14px;
+      color: #666;
+      font-weight: 500;
+      text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8);
+    }
+    
+    @keyframes cocoonPulse {
+      0%, 100% { transform: scale(1); opacity: 0.6; }
+      50% { transform: scale(1.1); opacity: 0.4; }
+    }
+    
+    @keyframes butterflyFly {
+      0%, 100% { transform: translateY(0px) rotate(-5deg); }
+      25% { transform: translateY(-8px) rotate(0deg); }
+      50% { transform: translateY(-5px) rotate(5deg); }
+      75% { transform: translateY(-10px) rotate(0deg); }
+    }
+    
+    .main-title {
+      font-size: 4rem;
+      font-weight: bold;
+      background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4);
+      background-size: 300% 300%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: 0 0 30px rgba(255, 107, 107, 0.5);
+      margin-bottom: 30px;
+      animation: titleGlow 3s ease-in-out infinite alternate, gradientShift 4s ease-in-out infinite;
+      letter-spacing: 0.1em;
+      position: relative;
+    }
+    
+    .main-title::before {
+      content: '';
+      position: absolute;
+      top: -10px;
+      left: -10px;
+      right: -10px;
+      bottom: -10px;
+      background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4);
+      background-size: 300% 300%;
+      border-radius: 20px;
+      z-index: -1;
+      filter: blur(20px);
+      opacity: 0.3;
+      animation: gradientShift 4s ease-in-out infinite;
+    }
+    
+    @keyframes titleGlow {
+      0% { text-shadow: 0 0 20px rgba(255, 107, 107, 0.5), 0 0 40px rgba(78, 205, 196, 0.3); }
+      50% { text-shadow: 0 0 30px rgba(78, 205, 196, 0.7), 0 0 60px rgba(69, 183, 209, 0.4); }
+      100% { text-shadow: 0 0 40px rgba(150, 206, 180, 0.6), 0 0 80px rgba(255, 107, 107, 0.3); }
+    }
+    
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    
+    .loading-animation {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(168, 237, 234, 0.9);
+      z-index: 1000;
+    }
+    
+    .metamorphosis {
+      position: relative;
+      width: 200px;
+      height: 100px;
+      margin-bottom: 30px;
+    }
+    
+    .loading-cocoon {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 60px;
+      animation: cocoonBreak 3s ease-in-out infinite;
+    }
+    
+    .loading-butterfly {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 80px;
+      opacity: 0;
+      animation: butterflyEmerge 3s ease-in-out infinite;
+    }
+    
+    .loading-text {
+      font-size: 18px;
+      color: #666;
+      animation: textPulse 2s ease-in-out infinite;
+    }
+    
+    @keyframes cocoonBreak {
+      0%, 60% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+      70% { transform: translate(-50%, -50%) scale(1.2); opacity: 0.8; }
+      80%, 100% { transform: translate(-50%, -50%) scale(0.8); opacity: 0; }
+    }
+    
+    @keyframes butterflyEmerge {
+      0%, 70% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+      80% { transform: translate(-50%, -50%) scale(1.2); opacity: 0.8; }
+      90%, 100% { transform: translate(-50%, -50%) scale(1) rotate(10deg); opacity: 1; }
+    }
+    
+    @keyframes textPulse {
+      0%, 100% { opacity: 0.6; }
+      50% { opacity: 1; }
+    }
+    
+    /* 手机竖屏布局 */
+    @media (max-width: 768px) {
+      .container { max-width: 95%; padding: 0 10px; }
+      .main-title { font-size: 2.5rem; }
+      .scene-grid { grid-template-columns: repeat(2, 1fr); gap: 15px; }
+      .scene-card { width: 140px; padding: 15px; }
+      .scene-icon { font-size: 40px; }
+      .video-grid { grid-template-columns: repeat(2, 1fr); gap: 15px; }
+      .video-card { width: 150px; height: 180px; }
+      .logo-container { top: 10px; left: 10px; }
+      .logo { width: 70px; height: 60px; }
+      .butterfly { font-size: 35px; }
+      .cocoon { font-size: 18px; }
+      .slogan { font-size: 12px; }
+      .metamorphosis { width: 150px; height: 80px; }
+      .loading-cocoon { font-size: 40px; }
+      .loading-butterfly { font-size: 60px; }
+      .loading-text { font-size: 16px; }
+    }
+    
+    /* 平板布局 */
+    @media (min-width: 769px) and (max-width: 1024px) {
+      .container { max-width: 90%; }
+      .main-title { font-size: 3.5rem; }
+      .scene-grid { grid-template-columns: repeat(3, 1fr); }
+      .video-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    
+    /* 超小屏幕 */
+    @media (max-width: 480px) {
+      .main-title { font-size: 2rem; }
+      .scene-grid { grid-template-columns: 1fr; }
+      .video-grid { grid-template-columns: 1fr; }
+      .scene-card, .video-card { width: 90%; max-width: 280px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Logo -->
+  <div class="logo-container">
+    <div class="logo">
+      <div class="cocoon">🥚</div>
+      <div class="butterfly">🦋</div>
+    </div>
+    <div class="slogan">破茧成蝶，拥抱世界</div>
+  </div>
+  
+  <!-- 问卷页面 -->
+  <div class="container" id="survey">
+    <h1 class="main-title">破茧行动</h1>
+    <h2>检测到你已经陷入信息茧房，是否为您推荐不同类型的视频？</h2>
+    <button onclick="surveyYes()">是</button>
+    <button onclick="surveyNo()">否</button>
+    <p id="message" class="hidden"></p>
+  </div>
+
+  <!-- 场景选择页面 -->
+  <div class="container hidden" id="sceneSelection">
+    <h1>请选择你的场景类型</h1>
+    <div class="scene-grid">
+      <div class="scene-card" onclick="openDetailSurvey('student')">
+        <div class="scene-icon">🎓</div>
+        <h3>学生党</h3>
+        <p>推荐学习类 & 娱乐放松类视频</p>
+      </div>
+      <div class="scene-card" onclick="openDetailSurvey('office')">
+        <div class="scene-icon">💼</div>
+        <h3>办公党</h3>
+        <p>推荐职场建议 & 办公技巧视频</p>
+      </div>
+      <div class="scene-card" onclick="openDetailSurvey('home')">
+        <div class="scene-icon">🏠</div>
+        <h3>宅家党</h3>
+        <p>推荐生活技巧 & 游戏娱乐视频</p>
+      </div>
+      <div class="scene-card" onclick="openDetailSurvey('explore')">
+        <div class="scene-icon">🌍</div>
+        <h3>探索党</h3>
+        <p>推荐旅行 & 知识拓展视频</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 详细调查页面 -->
+  <div class="container hidden" id="detailSurvey">
+    <h2>详细调查 - <span id="detailTitle"></span></h2>
+    <div class="detail-row">
+      <label>1. 选择不想观看的视频类型</label>
+      <select id="videoCategory">
+        <option value="无">无</option>
+        <option value="搞笑">搞笑</option>
+        <option value="游戏">游戏</option>
+        <option value="美食">美食</option>
+        <option value="娱乐八卦">娱乐八卦</option>
+        <option value="其他">其他</option>
+      </select>
+    </div>
+    <div class="detail-row">
+      <label>2. 选择观看视频场景</label>
+      <select id="videoScene">
+        <option value="学习">学习</option>
+        <option value="休闲">休闲</option>
+        <option value="工作">工作</option>
+        <option value="探索">探索</option>
+      </select>
+    </div>
+    <div class="detail-row">
+      <label>3. 选择观看目标</label>
+      <input type="text" id="videoGoal" placeholder="例如: 放松, 学习新知识" />
+    </div>
+    <button onclick="goToRecommendations()">确认并推荐视频</button>
+  </div>
+
+  <!-- 推荐页面 -->
+  <div class="container hidden" id="recommendations">
+    <h1>推荐视频</h1>
+    <div class="video-grid" id="videoList"></div>
+  </div>
+
+  <script>
+    let selectedScene = '';
+    let avoidType = '';
+
+    const sceneRecs = {
+      student: ['学习方法', '考研经验', '轻松娱乐', '校园生活', '考试技巧', '趣味实验', '动漫推荐', '心理学', '技能提升', '学习工具', '编程入门', '英语学习'],
+      office: ['职场提升', '时间管理', '办公软件技巧', '行业资讯', '职场心理', '效率工具', '团队协作', '项目管理', '商务演讲', '职业发展', '领导力', '职场趣闻'],
+      home: ['家居好物', '生活妙招', '游戏推荐', '追剧指南', '健身教程', '手工DIY', '美食制作', '宠物日常', '家务技巧', '手工艺术', '居家生活', '休闲娱乐'],
+      explore: ['旅行Vlog', '冷知识', '科学趣味', '文化探索', '世界美景', '历史故事', '艺术鉴赏', '人文探秘', '自然风光', '科技前沿', '语言学习', '哲学思考']
+    };
+
+    function surveyYes() {
+      document.getElementById('survey').classList.add('hidden');
+      document.getElementById('sceneSelection').classList.remove('hidden');
+    }
+
+    function surveyNo() {
+      document.getElementById('survey').classList.add('hidden');
+      document.getElementById('sceneSelection').classList.remove('hidden');
+    }
+
+    function openDetailSurvey(scene) {
+      selectedScene = scene;
+      document.getElementById('sceneSelection').classList.add('hidden');
+      document.getElementById('detailSurvey').classList.remove('hidden');
+      const titles = {student:'学生党', office:'办公党', home:'宅家党', explore:'探索党'};
+      document.getElementById('detailTitle').innerText = titles[scene];
+    }
+
+    // API配置
+    const API_CONFIG = {
+      apiKey: 'sk-7cc171a8aac04540ba869554e5f2e88c',
+      baseUrl: 'https://api.deepseek.com/v1',
+      model: 'deepseek-chat'
+    };
+
+    // 视频图标映射
+    const videoIcons = {
+      '学习方法': '📚', '考研经验': '🎯', '轻松娱乐': '🎭', '校园生活': '🏫', '考试技巧': '✏️',
+      '趣味实验': '🧪', '动漫推荐': '🎌', '心理学': '🧠', '技能提升': '⚡', '学习工具': '🛠️',
+      '编程入门': '💻', '英语学习': '🗣️', '职场提升': '📈', '时间管理': '⏰', '办公软件技巧': '💼',
+      '行业资讯': '📰', '职场心理': '🎭', '效率工具': '⚙️', '团队协作': '🤝', '项目管理': '📊',
+      '商务演讲': '🎤', '职业发展': '🚀', '领导力': '👑', '职场趣闻': '😄', '家居好物': '🏠',
+      '生活妙招': '💡', '游戏推荐': '🎮', '追剧指南': '📺', '健身教程': '💪', '手工DIY': '✂️',
+      '美食制作': '🍳', '宠物日常': '🐕', '家务技巧': '🧹', '手工艺术': '🎨', '居家生活': '🛋️',
+      '休闲娱乐': '🎪', '旅行Vlog': '✈️', '冷知识': '🤔', '科学趣味': '🔬', '文化探索': '🏛️',
+      '世界美景': '🌄', '历史故事': '📜', '艺术鉴赏': '🖼️', '人文探秘': '🗿', '自然风光': '🌿',
+      '科技前沿': '🚀', '语言学习': '🌐', '哲学思考': '🤯'
+    };
+
+    async function generateVideoRecommendations(scene, avoidType, videoScene, goal) {
+      const sceneCategories = {
+        student: '学习方法,考研经验,轻松娱乐,校园生活,考试技巧,趣味实验,动漫推荐,心理学,技能提升,学习工具,编程入门,英语学习',
+        office: '职场提升,时间管理,办公软件技巧,行业资讯,职场心理,效率工具,团队协作,项目管理,商务演讲,职业发展,领导力,职场趣闻',
+        home: '家居好物,生活妙招,游戏推荐,追剧指南,健身教程,手工DIY,美食制作,宠物日常,家务技巧,手工艺术,居家生活,休闲娱乐',
+        explore: '旅行Vlog,冷知识,科学趣味,文化探索,世界美景,历史故事,艺术鉴赏,人文探秘,自然风光,科技前沿,语言学习,哲学思考'
+      };
+      
+      const prompt = `你是一个专业的视频推荐系统。请为${scene}用户在${videoScene}场景下推荐12个哔哩哔哩视频。
+
+用户信息：
+- 身份：${scene}
+- 观看场景：${videoScene}
+- 观看目标：${goal}
+- 不想看的类型：${avoidType}
+
+推荐要求：
+1. 必须从以下类别中选择：${sceneCategories[selectedScene]}
+2. 严格避免${avoidType}相关内容
+3. 符合${videoScene}场景的观看需求
+4. 满足用户的${goal}目标
+5. 每个视频标题要具体且吸引人
+6. BV号必须是真实存在的哔哩哔哩视频ID
+
+返回格式：
+[{"title":"具体视频标题","bv":"真实BV号","category":"所属类别"}]
+
+注意：只返回JSON数组，不要任何其他文字或解释。`;
+
+      try {
+        const response = await fetch(`${API_CONFIG.baseUrl}/chat/completions`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${API_CONFIG.apiKey}`
+          },
+          body: JSON.stringify({
+            model: API_CONFIG.model,
+            messages: [{ role: 'user', content: prompt }],
+            temperature: 0.7
+          })
+        });
+        
+        const data = await response.json();
+        const content = data.choices[0].message.content;
+        return JSON.parse(content);
+      } catch (error) {
+        console.error('API调用失败:', error);
+        return sceneRecs[selectedScene].slice(0, 12).map(title => ({
+          title,
+          bv: 'BV1xx411c7mu'
+        }));
+      }
+    }
+
+    async function goToRecommendations() {
+      avoidType = document.getElementById('videoCategory').value;
+      const goal = document.getElementById('videoGoal').value || '娱乐放松';
+      
+      document.getElementById('detailSurvey').classList.add('hidden');
+      document.getElementById('recommendations').classList.remove('hidden');
+      
+      document.getElementById('videoList').innerHTML = `
+        <div class="loading-animation">
+          <div class="metamorphosis">
+            <div class="loading-cocoon">🥚</div>
+            <div class="loading-butterfly">🦋</div>
+          </div>
+          <div class="loading-text">AI正在为您破茧推荐...</div>
+        </div>
+      `;
+      
+      const videoScene = document.getElementById('videoScene').value;
+      const videos = await generateVideoRecommendations(selectedScene, avoidType, videoScene, goal);
+      displayVideos(videos);
+    }
+
+    function displayVideos(videos) {
+      const videoList = document.getElementById('videoList');
+      videoList.innerHTML = '';
+      
+      videos.forEach(video => {
+        const icon = videoIcons[video.category] || '🎬';
+        const videoCard = document.createElement('div');
+        videoCard.className = 'video-card';
+        videoCard.onclick = () => window.open(`https://www.bilibili.com/video/${video.bv}`, '_blank');
+        
+        videoCard.innerHTML = `
+          <div class="video-thumb">${icon}</div>
+          <div class="video-info">
+            <h3>${video.title}</h3>
+            <p>${video.category}</p>
+          </div>
+        `;
+        
+        videoList.appendChild(videoCard);
+      });
+    }
+  </script>
+</body>
+</html>
